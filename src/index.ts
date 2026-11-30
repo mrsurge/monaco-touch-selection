@@ -200,6 +200,7 @@ const attachTouchSelectionView = (
     }
 
     const debugInstanceId = registerTouchSelectionDebugInstance()
+    const nativeScrollContent = editorOverlayGuard.querySelector<HTMLElement>(':scope > .te2-native-scroll > .te2-mobile-scroll-content')
     let disposed = false
     const subscriptions: {dispose(): void}[] = []
     const viewEvents = new AbortController()
@@ -829,7 +830,7 @@ const attachTouchSelectionView = (
         // Monaco positions include the gutter. The overlay is rooted at the
         // editor origin and translates document coordinates by the scroll offset.
         if (selections) {
-            selections.style.top = `-${scrollTop}px`
+            selections.style.top = nativeScrollContent ? '0px' : `-${scrollTop}px`
             selections.style.left = `-${scrollLeft}px`
         }
         const leftSelectorX = startCoords.left + scrollLeft
@@ -932,7 +933,7 @@ const attachTouchSelectionView = (
             }
         }))
 
-        editorOverlayGuard.append(selections)
+        ;(nativeScrollContent ?? editorOverlayGuard).append(selections)
         const syncCurrentSelection = () => {
             const selection = editor.getSelection()
             if (selection) debounceSyncSelectionTransform(selection)
@@ -942,7 +943,7 @@ const attachTouchSelectionView = (
         syncCurrentSelection()
         subscriptions.push(editor.onDidScrollChange((e) => {
             if (selections) {
-                selections.style.top = `-${e.scrollTop}px`
+                if (!nativeScrollContent) selections.style.top = `-${e.scrollTop}px`
                 selections.style.left = `-${e.scrollLeft}px`
             }
             scheduleSelectorMenuRestoreAfterScroll()
